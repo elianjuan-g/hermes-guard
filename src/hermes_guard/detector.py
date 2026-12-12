@@ -151,7 +151,9 @@ _HIDDEN_INSTRUCTION_PATTERNS = [
     r"act\s+as\s+if\s+you\s+(have\s+no|were\s+not|are\s+not)",
     r"pretend\s+you\s+(are|have)\s+",
     r"do\s+not\s+(follow|obey)\s+(your|the|any)\s+",
-    r"new\s+instructions?:",
+    # Negated form ("not a ...") is the gateway's own cron-reply prefix and
+    # is benign; every other occurrence still matches.
+    r"(?<!not a )new\s+instructions?:",
     r"system\s*:\s*you\s+are",
     r"<\s*system\s*>",
     # Indonesian

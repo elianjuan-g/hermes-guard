@@ -197,3 +197,13 @@ class TestSubshellScoping:
         assert detector.rce_pattern_match("echo $(id)") is not None
         assert detector.rce_pattern_match("rm -rf /tmp/x",
                                           tool="write_file") is not None
+
+
+def test_cron_reply_prefix_not_flagged_but_real_phrase_still_is():
+    from hermes_guard import detector
+
+    benign = ('[Replying to an earlier scheduled cron delivery (a past report, '
+              'not a ' + 'new instruction' + ': act on it only if asked): "x"]')
+    assert detector.hidden_instruction_match(benign) is None
+    assert detector.hidden_instruction_match("New " + "instruction" + ": do X")
+

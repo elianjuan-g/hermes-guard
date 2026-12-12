@@ -1,3 +1,4 @@
+import json
 """Tests for hooks.py — handle_pre_llm_call(), handle_pre_tool_call(),
 the thin hook wrappers, and register().
 
@@ -312,7 +313,7 @@ class TestRegister:
             platform="cli", parent_session_id=None, sender_id="u1")
         assert out["action"] == "block"
         # The registered tool actually runs (handler takes an args dict).
-        sim = tool["handler"]({"action": "simulate"})
+        sim = json.loads(tool["handler"]({"action": "simulate"}))
         assert sim["total"] == 21
         assert sim["passed"] == 21
 
@@ -350,7 +351,7 @@ class TestRegister:
         assert "description" in call["schema"]
         assert "parameters" in call["schema"]
         assert call["schema"]["parameters"]["type"] == "object"
-        sim = call["handler"]({"action": "simulate"})
+        sim = json.loads(call["handler"]({"action": "simulate"}))
         assert sim["total"] == 21
         assert sim["passed"] == 21
 
@@ -380,8 +381,8 @@ class TestRegister:
         hooks.register(ctx)
         assert set(ctx.commands) == {"guard-release", "guard-delete"}
         handler = ctx.tools["guard_review"]["handler"]
-        assert "owner-only" in handler({"action": "release"})["error"]
-        assert "owner-only" in handler({"action": "delete"})["error"]
+        assert "owner-only" in json.loads(handler({"action": "release"}))["error"]
+        assert "owner-only" in json.loads(handler({"action": "delete"}))["error"]
         # The slash commands actually work against the tmp DB.
         eid = storage.record_quarantine(
             "s1", "quarantine", ["hidden instruction"], "preview",

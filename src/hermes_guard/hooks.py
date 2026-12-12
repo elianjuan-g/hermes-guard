@@ -426,11 +426,16 @@ def tool_guard_review(args, **kwargs):
     """
     from . import tools  # lazy import avoids a cycle at module load
 
+    import json
+
     if not isinstance(args, dict):
-        return {"error": "guard_review expects an arguments object"}
-    return tools.guard_review(
+        return json.dumps({"error": "guard_review expects an arguments object"})
+    out = tools.guard_review(
         args.get("action"), id=args.get("id"),
         limit=args.get("limit", 20))
+    # Hermes' tool registry only accepts str results; tools.guard_review
+    # returns a dict for most actions (a HUD string for status).
+    return out if isinstance(out, str) else json.dumps(out, default=str)
 
 
 def _guard_release_command(raw_args):
